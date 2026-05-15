@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Web Security — Exam Notes</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">⬡</span>
+      <span>SecNotes</span>
+    </div>
+    <ul>
+      <li><a href="#unit3" class="nav-unit">Unit 3</a>
+        <ul>
+          <li><a href="#html-injection">HTML Injection</a></li>
+          <li><a href="#sql-injection">SQL Injection</a></li>
+          <li><a href="#xss">XSS Attacks</a></li>
+          <li><a href="#broken-auth">Broken Authentication</a></li>
+          <li><a href="#session-hijacking">Session Hijacking</a></li>
+        </ul>
+      </li>
+      <li><a href="#unit4" class="nav-unit">Unit 4</a>
+        <ul>
+          <li><a href="#idor">IDOR</a></li>
+          <li><a href="#info-leakage">Info Leakage</a></li>
+          <li><a href="#url-access">URL Access Failure</a></li>
+          <li><a href="#rce">Remote Code Execution</a></li>
+        </ul>
+      </li>
+      <li><a href="#unit6" class="nav-unit">Unit 6</a>
+        <ul>
+          <li><a href="#hardening">Platform Hardening</a></li>
+          <li><a href="#secure-coding">Secure Coding</a></li>
+          <li><a href="#code-review">Code Review</a></li>
+          <li><a href="#audit-report">Audit Report</a></li>
+          <li><a href="#best-practices">Best Practices</a></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <main class="content">
+
+    <header class="hero">
+      <div class="hero-tag">Exam Preparation</div>
+      <h1>Web Security<br/><span class="accent">Study Notes</span></h1>
+      <p class="hero-sub">Units 3 · 4 · 6 — Complete reference for exam revision</p>
+      <div class="unit-pills">
+        <a href="#unit3" class="pill pill-3">Unit 3 · Injection &amp; Auth</a>
+        <a href="#unit4" class="pill pill-4">Unit 4 · Access &amp; RCE</a>
+        <a href="#unit6" class="pill pill-6">Unit 6 · Hardening &amp; Audit</a>
+      </div>
+    </header>
+
+    <!-- ══════════════ UNIT 3 ══════════════ -->
+    <section class="unit-header" id="unit3">
+      <span class="unit-number">03</span>
+      <div>
+        <h2>Unit 3</h2>
+        <p>Injection Attacks, Authentication &amp; Session Security</p>
+      </div>
+    </section>
+
+    <!-- HTML Injection -->
+    <article class="card" id="html-injection">
+      <div class="card-label">Unit 3</div>
+      <h3>HTML Injection</h3>
+      <p>An attack where <strong>malicious HTML code</strong> is inserted into a website, targeting the markup language rather than the server or database. Can cause website defacement, data breaches, or malware distribution.</p>
+
+      <div class="types-grid">
+        <div class="type-box">
+          <div class="type-icon">💾</div>
+          <h4>Stored (Persistent)</h4>
+          <p>Malicious code permanently stored on the target server. Affects all users who visit that page — no further action needed from attacker.</p>
+        </div>
+        <div class="type-box">
+          <div class="type-icon">🔁</div>
+          <h4>Reflected</h4>
+          <p>Not stored on server. Delivered via URL (e.g., phishing links). User must click the malicious link to trigger execution.</p>
+        </div>
+        <div class="type-box">
+          <div class="type-icon">🌐</div>
+          <h4>DOM-Based</h4>
+          <p>Targets the Document Object Model of a webpage. Malicious scripts execute client-side by manipulating the page structure.</p>
+        </div>
+      </div>
+
+      <div class="causes-box">
+        <h4>⚠ Common Causes</h4>
+        <ul>
+          <li>Lack of input validation</li>
+          <li>Misconfigured web servers</li>
+          <li>Insecure coding practices</li>
+        </ul>
+      </div>
+
+      <div class="defense-box">
+        <h4>🛡 Prevention</h4>
+        <ul>
+          <li>Input validation &amp; sanitization — check data type, length, and pattern</li>
+          <li>Regular security audits</li>
+          <li>Encode output before rendering in the browser</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- SQL Injection -->
+    <article class="card" id="sql-injection">
+      <div class="card-label">Unit 3</div>
+      <h3>SQL Injection</h3>
+      <p>Injection of a SQL query via input data to manipulate the backend database. A successful attack can <strong>read, modify, delete</strong> database data, and in some cases execute OS commands.</p>
+
+      <div class="code-compare">
+        <div class="code-block bad">
+          <div class="code-tag bad-tag">❌ Vulnerable</div>
+          <pre><code>const query = `SELECT * FROM users WHERE id = ${req.params.id}`;</code></pre>
+        </div>
+        <div class="code-block good">
+          <div class="code-tag good-tag">✓ Secure</div>
+          <pre><code>const query = `SELECT * FROM users WHERE id = ?`;
+db.execute(query, [req.params.id]);</code></pre>
+        </div>
+      </div>
+
+      <div class="types-grid">
+        <div class="type-box">
+          <div class="type-icon">📡</div>
+          <h4>In-Band SQLi</h4>
+          <p>Uses same channel for attack and results. Two types: <strong>Error-based</strong> (extracts data via error messages) and <strong>Union-based</strong> (fuses SELECT statements).</p>
+        </div>
+        <div class="type-box">
+          <div class="type-icon">🕵️</div>
+          <h4>Blind (Inferential) SQLi</h4>
+          <p>No data transferred to attacker. Two types: <strong>Boolean-based</strong> (true/false responses) and <strong>Time-based</strong> (delay-based).</p>
+        </div>
+        <div class="type-box">
+          <div class="type-icon">📤</div>
+          <h4>Out-of-Band SQLi</h4>
+          <p>Uses DNS or HTTP requests to transfer data. Used when in-band/blind techniques are not feasible. Requires specific DB features to be enabled.</p>
+        </div>
+      </div>
+
+      <div class="defense-box">
+        <h4>🛡 Defense</h4>
+        <ul>
+          <li>Use <strong>parameterized queries / prepared statements</strong></li>
+          <li>Input validation and whitelisting</li>
+          <li>Least privilege on DB accounts</li>
+          <li>WAF (Web Application Firewall)</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- XSS -->
+    <article class="card" id="xss">
+      <div class="card-label">Unit 3</div>
+      <h3>Cross-Site Scripting (XSS)</h3>
+      <p>Malicious scripts injected into trusted websites and executed in another user's browser. Can steal session cookies, credentials, and sensitive data.</p>
+
+      <div class="code-compare">
+        <div class="code-block bad">
+          <div class="code-tag bad-tag">❌ Vulnerable</div>
+          <pre><code>element.innerHTML = userInput;</code></pre>
+        </div>
+        <div class="code-block good">
+          <div class="code-tag good-tag">✓ Secure</div>
+          <pre><code>element.textContent = userInput;
+// or
+element.innerHTML = DOMPurify.sanitize(userInput);</code></pre>
+        </div>
+      </div>
+
+      <div class="types-grid">
+        <div class="type-box">
+          <div class="type-icon">💾</div>
+          <h4>Stored / Persistent (Type-II)</h4>
+          <p>Script permanently stored on server (DB, comment field). Retrieved and executed every time a user loads the page.</p>
+        </div>
+        <div class="type-box">
+          <div class="type-icon">🔁</div>
+          <h4>Reflected / Non-Persistent (Type-I)</h4>
+          <p>Script reflected off the server response. Delivered via phishing links or malicious URLs. Not stored on server.</p>
+        </div>
+      </div>
+
+      <div class="impact-box">
+        <h4>💥 Consequences</h4>
+        <ul>
+          <li>Session cookie disclosure → account takeover</li>
+          <li>End-user file disclosure</li>
+          <li>Installation of Trojan horse programs</li>
+          <li>Redirecting users to malicious sites</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Broken Auth -->
+    <article class="card" id="broken-auth">
+      <div class="card-label">Unit 3</div>
+      <h3>Broken Authentication</h3>
+      <p>Flawed authentication and session management mechanisms that allow attackers to compromise passwords, keys, or session tokens to assume other users' identities. Listed in <strong>OWASP Top 10</strong>.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Weakness</th><th>Risk</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>Weak passwords</td><td>Brute-force, credential stuffing</td><td>Enforce strong password policy + MFA</td></tr>
+            <tr><td>Session timeout not set</td><td>Session fixation, hijacking</td><td>Short idle timeouts, invalidate on logout</td></tr>
+            <tr><td>Passwords not hashed/salted</td><td>Rainbow table, brute-force cracking</td><td>bcrypt with salt rounds ≥ 12</td></tr>
+            <tr><td>Session ID in URL</td><td>Session exposure via logs/referrers</td><td>Store in HttpOnly cookies</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-compare">
+        <div class="code-block bad">
+          <div class="code-tag bad-tag">❌ Bad</div>
+          <pre><code>const hash = md5(password); // weak, broken</code></pre>
+        </div>
+        <div class="code-block good">
+          <div class="code-tag good-tag">✓ Good</div>
+          <pre><code>const hash = await bcrypt.hash(password, 12);</code></pre>
+        </div>
+      </div>
+
+      <div class="defense-box">
+        <h4>🛡 Fixes</h4>
+        <ul>
+          <li>Implement <strong>Multi-Factor Authentication (MFA)</strong></li>
+          <li>Rotate and invalidate session IDs after login/logout</li>
+          <li>Keep session lengths short; set idle timeouts</li>
+          <li>Use bcrypt/argon2 for password hashing with salt</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Session Hijacking -->
+    <article class="card" id="session-hijacking">
+      <div class="card-label">Unit 3</div>
+      <h3>Session Hijacking</h3>
+      <p>Attacker gains unauthorized access to an active user session by stealing or guessing the <strong>session identifier (token)</strong>, then impersonating the legitimate user.</p>
+
+      <div class="steps-flow">
+        <div class="step">1<span>User logs in → Session ID created</span></div>
+        <div class="step-arrow">→</div>
+        <div class="step">2<span>Attacker intercepts/guesses Session ID</span></div>
+        <div class="step-arrow">→</div>
+        <div class="step">3<span>Attacker crafts requests with stolen ID</span></div>
+        <div class="step-arrow">→</div>
+        <div class="step">4<span>Server grants full access to attacker</span></div>
+      </div>
+
+      <div class="examples-box">
+        <h4>📋 Real-World Examples</h4>
+        <ul>
+          <li><strong>Zoom Bombing</strong> — Attackers exploited meeting settings during COVID-19 to access private sessions</li>
+          <li><strong>Slack</strong> — Session cookie theft via fake redirects (patched within 24 hours)</li>
+          <li><strong>GitLab (2017)</strong> — Session tokens exposed in URLs and never expired</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ══════════════ UNIT 4 ══════════════ -->
+    <section class="unit-header" id="unit4">
+      <span class="unit-number">04</span>
+      <div>
+        <h2>Unit 4</h2>
+        <p>Access Control, Information Leakage &amp; Remote Code Execution</p>
+      </div>
+    </section>
+
+    <!-- IDOR -->
+    <article class="card" id="idor">
+      <div class="card-label">Unit 4</div>
+      <h3>Insecure Direct Object Reference (IDOR)</h3>
+      <p>Access control vulnerability where a web app uses an identifier (ID) to directly access database objects <strong>without checking if the user is authorized</strong> to access that specific object.</p>
+
+      <div class="example-highlight">
+        <h4>Classic Example</h4>
+        <code>https://example.org/users/<mark>123</mark></code>
+        <p>Attacker changes 123 → 124 and accesses another user's data. The server never checks if the current user owns record #124.</p>
+      </div>
+
+      <div class="code-compare">
+        <div class="code-block bad">
+          <div class="code-tag bad-tag">❌ Vulnerable (Rails)</div>
+          <pre><code>@project = Project.find(params[:id])
+# searches ALL projects</code></pre>
+        </div>
+        <div class="code-block good">
+          <div class="code-tag good-tag">✓ Secure (Rails)</div>
+          <pre><code>@project = @current_user.projects.find(params[:id])
+# scoped to current user only</code></pre>
+        </div>
+      </div>
+
+      <div class="defense-box">
+        <h4>🛡 Mitigation</h4>
+        <ul>
+          <li>Implement <strong>server-side access control checks</strong> for every object access</li>
+          <li>Use complex identifiers (GUIDs) as defense-in-depth — <em>but not as a substitute for access control</em></li>
+          <li>Avoid exposing identifiers in URLs/POST bodies; derive user from session</li>
+          <li>Scope database queries to authenticated user's allowed dataset</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Info Leakage -->
+    <article class="card" id="info-leakage">
+      <div class="card-label">Unit 4</div>
+      <h3>Information Leakage &amp; Improper Error Handling</h3>
+      <p>Occurs when web applications reveal too much detail in <strong>error messages</strong> or server banners, helping attackers identify vulnerabilities and system structure.</p>
+
+      <div class="types-grid">
+        <div class="type-box">
+          <div class="type-icon">🏷️</div>
+          <h4>Server Version Disclosure</h4>
+          <p>Server returns version number in headers. Attackers use tools like nmap to find exploits specific to that version.</p>
+        </div>
+        <div class="type-box">
+          <div class="type-icon">🔐</div>
+          <h4>Verbose Error Messages</h4>
+          <p>Differentiating between "wrong username" vs "wrong password" reveals which accounts exist — aids credential stuffing/brute-force.</p>
+        </div>
+      </div>
+
+      <div class="code-compare">
+        <div class="code-block bad">
+          <div class="code-tag bad-tag">❌ Leaks internals</div>
+          <pre><code>res.status(500).json({ error: err.stack });</code></pre>
+        </div>
+        <div class="code-block good">
+          <div class="code-tag good-tag">✓ Safe</div>
+          <pre><code>console.error(err); // log internally
+res.status(500).json({ error: "Something went wrong." });</code></pre>
+        </div>
+      </div>
+
+      <div class="defense-box">
+        <h4>🛡 Mitigation</h4>
+        <ul>
+          <li>Show generic error messages to users</li>
+          <li>Log detailed errors internally only</li>
+          <li>Never expose stack traces, DB queries, or internal paths</li>
+          <li>Handle all exceptions properly</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- URL Access Failure -->
+    <article class="card" id="url-access">
+      <div class="card-label">Unit 4</div>
+      <h3>Failure to Restrict URL Access</h3>
+      <p>Listed in the <strong>OWASP Top 10</strong>. Occurs when access-control errors allow users to access restricted or hidden pages via <strong>forced browsing</strong>.</p>
+
+      <div class="causes-box">
+        <h4>⚠ How It Happens</h4>
+        <ul>
+          <li>Hidden pages with guessable URLs</li>
+          <li>Applications that permit access to restricted pages</li>
+          <li>Outdated access-control policy code</li>
+          <li>Lack of server-side access-control policy</li>
+        </ul>
+      </div>
+
+      <div class="impact-box">
+        <h4>💥 What Attackers Can Do</h4>
+        <ul>
+          <li>Access data source files directly (bypassing the app)</li>
+          <li>Guess names of backup files containing sensitive info</li>
+          <li>Read source code left on the server</li>
+          <li>Bypass normal page ordering / workflow</li>
+        </ul>
+      </div>
+
+      <div class="defense-box">
+        <h4>🛡 Prevention</h4>
+        <ul>
+          <li>Use ACLs to disallow anonymous reading</li>
+          <li>Define allowed file types for remote access (block .log, .dat, DB files)</li>
+          <li>Remove unnecessary files from web-accessible directories</li>
+          <li>Use virtual directories to separate secure data</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- RCE -->
+    <article class="card" id="rce">
+      <div class="card-label">Unit 4</div>
+      <h3>Remote Code Execution (RCE)</h3>
+      <p>Allows an attacker to execute arbitrary code on a target system from a remote location, potentially leading to unauthorized access, data breaches, and malware deployment.</p>
+
+      <div class="types-grid">
+        <div class="type-box">
+          <div class="type-icon">💉</div>
+          <h4>Injection Vulnerabilities</h4>
+          <p>Poor input sanitization (SQL/command injection) causes user input to be interpreted as executable commands.</p>
+        </div>
+        <div class="type-box">
+          <div class="type-icon">📦</div>
+          <h4>Insecure Deserialization</h4>
+          <p>Attacker crafts malicious serialized data; when unpacked by the server, it executes attacker-controlled code.</p>
+        </div>
+        <div class="type-box">
+          <div class="type-icon">🧱</div>
+          <h4>Out-of-Bounds Write</h4>
+          <p>Buffer overflow allows attacker to place data where it's interpreted as executable code or control flow information.</p>
+        </div>
+        <div class="type-box">
+          <div class="type-icon">📁</div>
+          <h4>Malicious File Upload</h4>
+          <p>Attacker uploads file containing malicious code and tricks the app into executing it.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Attack Use Case</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>Remote Access</td><td>Steal credentials → VPN access to corporate network</td></tr>
+            <tr><td>Malware Deployment</td><td>Download and execute ransomware</td></tr>
+            <tr><td>Data Theft</td><td>Access filesystem, databases, customer data</td></tr>
+            <tr><td>Data Destruction</td><td>Run DROP commands, delete files</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="examples-box">
+        <h4>📋 Notable CVEs</h4>
+        <ul>
+          <li><strong>Log4Shell (CVE-2021-44228)</strong> — Apache Log4j; allowed unauthenticated RCE via JNDI lookup</li>
+          <li><strong>CVE-2021-1844</strong> — Apple iOS/macOS/Safari; malicious URL triggers payload execution</li>
+          <li><strong>CVE-2019-8942</strong> — WordPress 5.0.0; PHP code in image Exif metadata executed server-side</li>
+        </ul>
+      </div>
+
+      <div class="defense-box">
+        <h4>🛡 Prevention</h4>
+        <ul>
+          <li>Vulnerability scanning (static + dynamic/fuzzing)</li>
+          <li>Regular patching of app and third-party libraries</li>
+          <li>Robust input validation</li>
+          <li>Deploy WAAP (Web Application &amp; API Protection) solutions</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ══════════════ UNIT 6 ══════════════ -->
+    <section class="unit-header" id="unit6">
+      <span class="unit-number">06</span>
+      <div>
+        <h2>Unit 6</h2>
+        <p>Web Security Hardening, Secure Coding &amp; Audit Reporting</p>
+      </div>
+    </section>
+
+    <!-- Hardening -->
+    <article class="card" id="hardening">
+      <div class="card-label">Unit 6</div>
+      <h3>Web Platform Security Hardening</h3>
+      <p>The process of <strong>strengthening</strong> a web application, server, or platform to reduce its attack surface and make it more resilient against threats.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Area</th><th>Key Measures</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Server Config</strong></td><td>Disable directory listing, hide server signatures, enforce HTTPS + TLS</td></tr>
+            <tr><td><strong>Access Control</strong></td><td>RBAC, strong password policies, MFA for admin access</td></tr>
+            <tr><td><strong>Application Security</strong></td><td>Input validation/sanitization, WAF, security headers (CSP, X-Frame-Options)</td></tr>
+            <tr><td><strong>Maintenance</strong></td><td>Regular patching, vulnerability scans, log monitoring</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="causes-box">
+        <h4>⚡ Core Goals</h4>
+        <ul>
+          <li>Minimize exposure to known vulnerabilities</li>
+          <li>Eliminate unnecessary features, services, or access points</li>
+          <li>Enforce least-privilege principles</li>
+          <li>Make attacks harder to execute and easier to detect</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Secure Coding -->
+    <article class="card" id="secure-coding">
+      <div class="card-label">Unit 6</div>
+      <h3>Secure Coding Principles</h3>
+      <p>Writing software to minimize vulnerabilities and protect against cyber threats throughout the <strong>software development lifecycle</strong>.</p>
+
+      <div class="principles-grid">
+        <div class="principle-box">
+          <h4>1. Input Validation &amp; Sanitization</h4>
+          <p>Treat all external input as untrusted. Validate data type, length, format server-side. Sanitize to remove malicious characters (SQL injection, XSS).</p>
+        </div>
+        <div class="principle-box">
+          <h4>2. Authentication &amp; Authorization</h4>
+          <p>Strong identity verification (MFA). Principle of Least Privilege — users only access resources needed for their role.</p>
+        </div>
+        <div class="principle-box">
+          <h4>3. Secure Data Storage &amp; Transmission</h4>
+          <p>TLS/SSL for data in transit. AES for data at rest. Secure key management.</p>
+        </div>
+        <div class="principle-box">
+          <h4>4. Output Encoding</h4>
+          <p>Encode data before rendering to prevent XSS. Use textContent or DOMPurify instead of innerHTML.</p>
+        </div>
+        <div class="principle-box">
+          <h4>5. Principle of Least Privilege</h4>
+          <p>Grant only minimum required access. Scope DB user permissions strictly.</p>
+        </div>
+        <div class="principle-box">
+          <h4>6. Fail Securely</h4>
+          <p>On error, <strong>deny access</strong> by default — never grant it. Don't allowAccess() inside catch blocks.</p>
+        </div>
+        <div class="principle-box">
+          <h4>7. Cryptography Done Right</h4>
+          <p>Use standard libraries. Modern algorithms: AES-256, RSA-2048+, SHA-256+. Store secrets in environment variables, never hardcode.</p>
+        </div>
+        <div class="principle-box">
+          <h4>8. Secure Error Handling &amp; Logging</h4>
+          <p>Show generic errors to users. Log detailed errors internally. Never expose stack traces, DB queries, or file paths.</p>
+        </div>
+      </div>
+
+      <div class="code-compare">
+        <div class="code-block bad">
+          <div class="code-tag bad-tag">❌ Dangerous</div>
+          <pre><code>GRANT ALL PRIVILEGES ON *.* TO 'app_user';
+
+try { if (user.role==='admin') allowAccess(); }
+catch(e) { allowAccess(); } // grants on error!
+
+const SECRET = "mysecretkey123";</code></pre>
+        </div>
+        <div class="code-block good">
+          <div class="code-tag good-tag">✓ Secure</div>
+          <pre><code>GRANT SELECT, INSERT, UPDATE ON app_db.* TO 'app_user';
+
+try { if (user.role==='admin') allowAccess(); }
+catch(e) { denyAccess(); } // fails safely
+
+const SECRET = process.env.SECRET_KEY;</code></pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- Code Review -->
+    <article class="card" id="code-review">
+      <div class="card-label">Unit 6</div>
+      <h3>Website Code Review Practices</h3>
+      <p>A critical quality assurance process ensuring web applications are reliable, efficient, and secure before deployment.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Practice</th><th>Details</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Keep Reviews Small</strong></td><td>Limit to 200 lines of code or 45–60 minutes per session</td></tr>
+            <tr><td><strong>Automate Style Checks</strong></td><td>Use linters/formatters in CI/CD; let humans focus on logic &amp; design</td></tr>
+            <tr><td><strong>Split Large PRs</strong></td><td>Atomic pull requests → faster reviews, fewer merge conflicts</td></tr>
+            <tr><td><strong>Check Test Coverage</strong></td><td>Unit, integration, and E2E tests must be present and passing</td></tr>
+            <tr><td><strong>Positive Culture</strong></td><td>Constructive feedback; block only on logic errors, security risks, or perf bottlenecks</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="defense-box">
+        <h4>🛠 Useful Tools</h4>
+        <ul>
+          <li>GitHub / Bitbucket — PR-based reviews</li>
+          <li>Claude Code / CodeRabbit — AI-assisted checks</li>
+          <li>ESLint, Prettier — style automation</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Audit Report -->
+    <article class="card" id="audit-report">
+      <div class="card-label">Unit 6</div>
+      <h3>Security Audit Report Writing</h3>
+      <p>A structured document addressing both <strong>technical teams</strong> and <strong>executive stakeholders</strong>, detailing findings and prioritized remediation steps.</p>
+
+      <div class="types-grid">
+        <div class="type-box">
+          <div class="type-icon">📋</div>
+          <h4>Executive Summary</h4>
+          <p>Audit scope, methodology, and high-level risk posture for non-technical readers.</p>
+        </div>
+        <div class="type-box">
+          <div class="type-icon">🔍</div>
+          <h4>Vulnerability Findings</h4>
+          <p>Categorized by severity (High / Medium / Low / Informational). Each with description, risk level, location (URL/param), and impact.</p>
+        </div>
+        <div class="type-box">
+          <div class="type-icon">🔧</div>
+          <h4>Remediation Recommendations</h4>
+          <p>Specific, prioritized steps. High-risk → immediate. Low-risk → scheduled patch. Reference OWASP ASVS / Top 10.</p>
+        </div>
+        <div class="type-box">
+          <div class="type-icon">✅</div>
+          <h4>Verification &amp; Closure</h4>
+          <p>Track which vulnerabilities have been remediated and verified. Maintains audit trail for compliance.</p>
+        </div>
+      </div>
+
+      <div class="causes-box">
+        <h4>📌 Best Practices for Clarity</h4>
+        <ul>
+          <li>Use <strong>color-coded / numbered severity</strong> system for critical issues</li>
+          <li>Dual audience — plain language for execs, technical detail for devs</li>
+          <li>Include a disclaimer stating the report reflects security state <em>at time of audit only</em></li>
+          <li>Use standardized templates (Intro → Observations → Findings → Appendices)</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Best Practices -->
+    <article class="card" id="best-practices">
+      <div class="card-label">Unit 6</div>
+      <h3>Best Practices for Securing Web Applications</h3>
+      <p>A <strong>multi-layered approach</strong> integrating security throughout the entire development lifecycle — from coding to deployment and ongoing monitoring.</p>
+
+      <div class="principles-grid">
+        <div class="principle-box">
+          <h4>🔐 Authentication &amp; Authorization</h4>
+          <p>MFA, role-based access control (RBAC). Ensure only authorized users access specific data/functions.</p>
+        </div>
+        <div class="principle-box">
+          <h4>🛡 Input Validation &amp; Output Encoding</h4>
+          <p>Prevent SQL injection and XSS. Use parameterized queries and contextual encoding.</p>
+        </div>
+        <div class="principle-box">
+          <h4>🔒 Encryption</h4>
+          <p>HTTPS for all data transmission. Encrypt sensitive data at rest and in transit. Use WAFs to filter malicious traffic.</p>
+        </div>
+        <div class="principle-box">
+          <h4>🔍 Regular Security Assessments</h4>
+          <p>Penetration testing, code reviews. Identify and remediate vulnerabilities early.</p>
+        </div>
+        <div class="principle-box">
+          <h4>🚫 Avoid Hardcoded Credentials</h4>
+          <p>Secure logging that excludes sensitive info. Least privilege access for all users and components.</p>
+        </div>
+        <div class="principle-box">
+          <h4>🚨 Incident Response Plan</h4>
+          <p>Clear plan for responding to breaches. Stay updated on software patches. Resilience against evolving threats.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>OWASP Top 10 Category</th><th>Covered In</th></tr></thead>
+          <tbody>
+            <tr><td>Injection (SQL, HTML, Command)</td><td>Unit 3, Unit 4</td></tr>
+            <tr><td>Broken Authentication</td><td>Unit 3</td></tr>
+            <tr><td>IDOR / Access Control</td><td>Unit 4</td></tr>
+            <tr><td>Security Misconfiguration</td><td>Unit 3, Unit 6</td></tr>
+            <tr><td>XSS</td><td>Unit 3</td></tr>
+            <tr><td>Failure to Restrict URL Access</td><td>Unit 4</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <footer class="page-footer">
+      <p>Web Security Exam Notes · Units 3, 4 &amp; 6</p>
+      <p class="footer-sub">Generated for exam revision — always refer to official OWASP documentation for current guidance.</p>
+    </footer>
+
+  </main>
+
+  <script>
+    // Highlight active section in sidebar on scroll
+    const sections = document.querySelectorAll('[id]');
+    const navLinks = document.querySelectorAll('.sidebar a');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 120) current = s.id;
+      });
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+
+</body>
+</html>
